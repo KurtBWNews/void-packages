@@ -1,6 +1,6 @@
 # Template file for 'cosmic-bg'
 pkgname=cosmic-bg
-version=1.0.8
+version=1.10.0
 revision=1
 archs="x86_64* i686"
 build_style=cargo
@@ -13,7 +13,7 @@ maintainer="Bella Wagner <belladev109@proton.me>"
 license="MPL_2.0"
 homepage="https://github.com/pop-os/cosmic-bg"
 distfiles="https://github.com/pop-os/cosmic-bg/archive/refs/tags/epoch-${version}.tar.gz"
-checksum=c50ef3e916d89ae14719d6673fa74f4926021c9c007aef8ae2ac4851894adf1d
+checksum=1595505815bdf96cf4cfd16736a1d235cb249d78e4a35dccd02e3c997649b357
 
 do_install() {
 	 just rootdir="${DESTDIR}" cargo-target-dir="target/${RUST_TARGET}" install

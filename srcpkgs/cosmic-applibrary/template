@@ -1,6 +1,6 @@
 # Template file for 'cosmic-applibrary'
 pkgname=cosmic-applibrary
-version=1.0.8
+version=1.10.0
 revision=1
 archs="x86_64* i686"
 build_style="cargo"
@@ -13,7 +13,7 @@ maintainer="Bella Viola Wagner <belladev109@proton.me>"
 license="GPL-3.0-only"
 homepage="https://github.com/pop-os/cosmic-applibrary"
 distfiles="https://github.com/pop-os/cosmic-applibrary/archive/refs/tags/epoch-${version}.tar.gz"
-checksum=3c917c50f8af538760be98b9335fba8938c22523ff9044758ec346d2b998fbc9
+checksum=43ce4f50c97d2106ac981080d8372e03c50af28660a6737400920ecbc6ce4b39
 
 do_install() {
 	CARGO_TARGET_DIR="target/${RUST_TARGET}" just rootdir=${DESTDIR} install

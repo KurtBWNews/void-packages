@@ -1,6 +1,6 @@
 # Template file for 'cosmic-icons'
 pkgname=cosmic-icons
-version=1.0.8
+version=1.10.0
 revision=1
 hostmakedepends="just"
 depends="pop-icons"
@@ -9,7 +9,7 @@ maintainer="Bella Viola Wagner <belladev109@proton.me>"
 license="CC-BY-SA-4.0"
 homepage="https://github.com/pop-os/cosmic-icons"
 distfiles="https://github.com/pop-os/cosmic-icons/archive/refs/tags/epoch-${version}.tar.gz"
-checksum=4fc8d208316532766de8c4481b88e8a28fb42cdcb184ef4c92393dad1c98367c
+checksum=52625bef1b83ba2b08afe58197573738d72fb4d316de9d99eac34806a4cae80c
 
 do_install() {
 	just rootdir="${DESTDIR}" install
