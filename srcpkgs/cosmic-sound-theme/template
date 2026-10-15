@@ -1,0 +1,11 @@
+# Template file for 'cosmic-sound-theme'
+pkgname=cosmic-sound-theme
+version=1.10.0
+revision=1
+build_style=meson
+short_desc="COSMIC sound theme"
+maintainer="Kurt <kurtbwnews@gmail.com>"
+license="CC-BY-SA-4.0"
+homepage="https://github.com/pop-os/cosmic-sound-theme"
+distfiles="https://github.com/pop-os/cosmic-sound-theme/archive/refs/tags/epoch-${version}.tar.gz"
+checksum=4639c1e496e5c4387a9798f85f52ed2a9e0d466fddc5d0857a1d619e9d76dccb

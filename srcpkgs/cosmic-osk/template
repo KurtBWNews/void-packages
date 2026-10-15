@@ -1,0 +1,19 @@
+# Template file for 'cosmic-osk'
+pkgname=cosmic-osk
+version=1.10.0
+revision=1
+archs="x86_64*"
+build_style=cargo
+hostmakedepends="pkg-config just"
+makedepends="eudev-libudev-devel libxkbcommon-devel"
+depends="libxkbcommon"
+short_desc="COSMIC On-Screen Keyboard"
+maintainer="Kurt <kurtbwnews@gmail.com>"
+license="GPL-3.0-only"
+homepage="https://github.com/pop-os/cosmic-osk"
+distfiles="https://github.com/pop-os/cosmic-osk/archive/refs/tags/epoch-${version}.tar.gz"
+checksum=7d92c3df124d1d009ae94cc95915c9085af4ceeb6027473fc02ee564dcead81a
+
+do_install() {
+	just rootdir="${DESTDIR}" cargo-target-dir="target/${RUST_TARGET}" install
+}
