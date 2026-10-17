@@ -3,55 +3,106 @@
 Working COSMIC (Wayland) session on Void Linux, built from source with xbps-src.
 Posted as-is, no promises. Tested on one machine only.
 
-- Tested: 2026-10-07, x86_64 glibc
-- COSMIC version built: 1.0.8 (cosmic-wallpapers 1.0.0, cosmic-theme-editor 1).
-  The fork credited below has since moved to Codeberg
-  (https://codeberg.org/Bella109/void-packages). Its GitHub master had reached
-  1.5.0 when I last looked; I have not tested that.
-- Based on void-packages commit c8c61057d26 (mesa 26.2.4)
+- Tested: 2026-10-17 (COSMIC 1.10.0); the earlier 1.0.8 build was tested
+  2026-10-07. x86_64 glibc.
+- COSMIC version built: 1.10.0 (cosmic-wallpapers 1.0.0 and cosmic-theme-editor 1
+  are not epoch-tagged and were not bumped). The fork credited below has since
+  moved to Codeberg (https://codeberg.org/Bella109/void-packages). Its GitHub
+  master had reached 1.5.0 when I last looked; I have not tested that.
+- Based on void-packages commit e4c6b0edce7 (mesa 26.2.5). The 1.0.8 snapshot
+  (branch `cosmic-fresh`) was based on c8c61057d26.
 - Starting point: the COSMIC templates from the COSMIC-Desktop branch of
   MtFBella109/void-packages on GitHub (the project has since moved to
   https://codeberg.org/Bella109/void-packages), rebased onto current
   upstream. Credit to that author, who did much heavy lifting.
 
+## What's new: COSMIC Epoch 1.10.0 (updated 2026-10-17)
+
+Updated from Epoch 1.0.8. The 1.10.0 work is on branch `cosmic-bump`;
+`cosmic-fresh` remains the 1.0.8 snapshot.
+
+- New packages: `cosmic-osk` (on-screen keyboard; cosmic-session now starts it),
+  `cosmic-viewer` (image viewer) and `cosmic-sound-theme`.
+- `cosmic-monitor` is now at 1.10.0 with the rest.
+- Build changes: three components moved from Makefiles to `just` (cosmic-comp,
+  cosmic-settings-daemon, xdg-desktop-portal-cosmic), plus new development
+  dependencies (dav1d, PipeWire, xkbcommon, libde265). Details under "What's
+  in this branch".
+- The PipeWire-first `start-cosmic` patch was re-anchored for the new script.
+- Verified on 1.10.0: the session starts and stays up; cosmic-settings-daemon
+  is idle after login (with the patch in place); the Power & Battery and
+  Bluetooth panels work; the on-screen keyboard types; cosmic-viewer opens JPEG
+  and HEIC.
+- Not tested: cosmic-desktop-full, and whether the PipeWire-first patch is
+  still needed (see Known issues).
+
 ## Build environment and effort
 
 - Hardware: Intel Core i5-4210U laptop, 16 GB RAM, Void Linux x86_64 glibc.
   The build completed successfully on this machine.
-- Time: roughly 12-15 hours in total, including working through dependency
-  problems, rebasing, and a few dead ends that meant starting over. That is
-  total elapsed effort, not a clean compile time; I have not timed a clean
-  run of the final branch.
+- Time: roughly 12-15 hours in total for the original 1.0.8 build, including
+  working through dependency problems, rebasing, and a few dead ends that meant
+  starting over. The 1.0.8 to 1.10.0 update took about 7 1/4 hours from starting
+  the main build to its finish, including fixing a handful of build failures
+  along the way, plus preparation and testing around it. Neither figure is a
+  clean compile time; I have not timed a clean run of the final branch.
 - AI disclosure: I used an AI assistant (Claude) to help sort out dependency
-  problems and to explain things I did not understand. I built and ran the
-  result myself.
+  problems and to explain things I did not understand, including during the
+  1.10.0 update. I built and ran the result myself.
 
-## What's in this branch (cosmic-fresh)
+## What's in this branch (cosmic-bump)
 
-1. COSMIC desktop packages (cosmic-*, xdg-desktop-portal-cosmic) and two meta
-   packages: cosmic-desktop-minimal (the one I built and tested) and
+1. COSMIC desktop packages (cosmic-*, xdg-desktop-portal-cosmic) at 1.10.0 and
+   two meta packages: cosmic-desktop-minimal (the one I built and tested) and
    cosmic-desktop-full (included, not built or tested by me)
 2. pop-* packages needed by COSMIC: pop-fonts, pop-icons, pop-launcher,
    pop-sounds-theme
-3. Template fixes found while building, against the 1.0.8 snapshot from the
+3. Template fixes found while building the 1.0.8 snapshot from the
    COSMIC-Desktop branch of that fork. Its current master (1.5.0) has changed
    these templates in ways that make the fixes unnecessary there:
    - cosmic-osd: use clang19-devel
    - cosmic-settings-daemon: add openssl-devel to makedepends
    - cosmic-wallpapers: add git to hostmakedepends
-4. cosmic-session: a patch so start-cosmic starts PipeWire before the session
-   (see Known issues: cosmic-settings-daemon at 100% CPU)
-5. cosmic-monitor 1.1.0 (COSMIC's system monitor app; not part of the 1.0.8
-   release, added separately). Builds and runs, but its graphs draw in the
-   wrong place on this laptop (see Known issues)
+4. Template changes needed for 1.10.0:
+   - cosmic-comp, cosmic-settings-daemon, xdg-desktop-portal-cosmic: upstream
+     removed the Makefile, so `gnu-makefile` fails with "No targets specified
+     and no makefile found". These templates now use `build_style=cargo` with
+     `just` in hostmakedepends and a `do_install` that runs `just ... install`.
+     cosmic-comp keeps its default features. cosmic-workspaces-epoch still has
+     a Makefile and is unchanged.
+   - cosmic-bg, cosmic-settings: add libdav1d-devel (new dav1d-sys crate)
+   - cosmic-settings-daemon: add pipewire-devel, clang19-devel and
+     libxkbcommon-devel (new cosmic-pipewire crate and Wayland client crates).
+     I copied clang19-devel from the applets and osd templates and did not test
+     whether it is strictly required.
+5. New packages for 1.10.0:
+   - cosmic-sound-theme: meson, data only, no dependencies
+   - cosmic-osk: needs eudev-libudev-devel and libxkbcommon-devel. cosmic-session
+     starts it, so it is in both meta packages.
+   - cosmic-viewer: cmake and nasm in hostmakedepends, libde265-devel in
+     makedepends. Without libde265, HEIC files fail silently (see Known issues).
+   - cosmic-monitor, cosmic-viewer, cosmic-osk and cosmic-sound-theme are in
+     cosmic-desktop-full; the minimal meta package has only cosmic-osk and
+     cosmic-sound-theme, so install the others separately (see Building).
+6. cosmic-session: a patch so start-cosmic starts PipeWire before the session
+   (see Known issues: cosmic-settings-daemon at 100% CPU). Re-anchored for
+   1.10.0: upstream changed `[[ ... ]]` to `[ ... ]` in the last block of the
+   script, which made the old hunk fail.
+7. cosmic-monitor 1.10.0 (COSMIC's system monitor app). Builds and runs; see
+   Known issues for the graph problems on Haswell graphics.
 
 ## Building
 
-    git clone -b cosmic-fresh https://github.com/KurtBWNews/void-packages.git
+Packages are written to `hostdir/binpkgs/<branch name>`, so on this branch the
+repository is `hostdir/binpkgs/cosmic-bump`.
+
+    git clone -b cosmic-bump https://github.com/KurtBWNews/void-packages.git
     cd void-packages
     ./xbps-src binary-bootstrap
     ./xbps-src pkg cosmic-desktop-minimal
-    sudo xbps-install --repository=hostdir/binpkgs cosmic-desktop-minimal
+    ./xbps-src pkg cosmic-monitor
+    ./xbps-src pkg cosmic-viewer
+    sudo xbps-install --repository=hostdir/binpkgs/cosmic-bump cosmic-desktop-minimal
 
 (Rust builds are slow and memory hungry. Expect hours on a laptop.)
 
@@ -59,13 +110,43 @@ Start from a current void-packages checkout. On an older base, libsoup3 failed
 to link with `libnghttp2.a ... recompile with -fPIC`; rebasing onto current
 upstream master made it go away.
 
+**Upgrading from 1.0.8.** The meta packages have unversioned dependencies, so a
+plain upgrade of `cosmic-desktop-minimal` will not pull in the new versions.
+Name the packages explicitly. Run this from a text console (Ctrl+Alt+F2) with
+COSMIC logged out, then reboot.
+
+Optional dry run first: add `n` to the flags (`-Sun`) to list the transaction
+without changing anything. From 1.0.8, expect 22 updates and 2 new installs.
+
+    cd ~/void-packages
+    sudo xbps-install -Su --repository=hostdir/binpkgs/cosmic-bump \
+      cosmic-applets cosmic-applibrary cosmic-bg cosmic-comp cosmic-edit cosmic-files \
+      cosmic-icons cosmic-idle cosmic-launcher cosmic-notifications cosmic-osd cosmic-osk \
+      cosmic-panel cosmic-player cosmic-randr cosmic-screenshot cosmic-session \
+      cosmic-settings cosmic-settings-daemon cosmic-sound-theme cosmic-term \
+      cosmic-wallpapers cosmic-workspaces-epoch xdg-desktop-portal-cosmic \
+      cosmic-desktop-minimal
+
+After logging back in, install the extras that are not in the minimal meta
+package:
+
+    sudo xbps-install -S --repository=$HOME/void-packages/hostdir/binpkgs/cosmic-bump \
+      cosmic-monitor cosmic-viewer
+
+Keep a copy of your old binpkgs and `~/.config/cosmic` as a rollback.
+
 ## Running it
 
 Services enabled: dbus, elogind, seatd, polkitd, NetworkManager,
 bluetoothd, power-profiles-daemon, greetd.
 
 Also install `bluez` and `power-profiles-daemon`; without them COSMIC
-Settings shows "backend not found" messages (see Known issues).
+Settings shows "backend not found" messages (see Known issues). Install
+`libspa-bluetooth` too, for Bluetooth audio.
+
+On Intel graphics, install `mesa-vulkan-intel`. Without a Vulkan driver, COSMIC's
+wgpu apps fall back to OpenGL (see the cosmic-monitor entry in Known issues).
+Mesa warns that Haswell Vulkan support is incomplete.
 
 greetd with tuigreet (`sudo xbps-install greetd tuigreet`), configured in
 /etc/greetd/config.toml:
@@ -84,8 +165,15 @@ cosmic-greeter is not part of this branch. The fork author reports he could
 not get it working with elogind on Void, so a text greeter (tuigreet) is used
 here.
 
+On-screen keyboard: cosmic-session starts cosmic-osk. Show it with
+`cosmic-osk show` and hide it with `cosmic-osk hide` (or the X on its top bar).
+`show` is persistent: it sets an "always shown" option that survives logins until
+you hide it. It types without extra configuration here.
+
 ## Optional extras
 
+- cosmic-monitor and cosmic-viewer are not in the minimal meta package; install
+  them separately (see Building).
 - iPhone file transfer with KDE Connect: `sudo xbps-install kdeconnect` works
   under COSMIC without Plasma. It adds nothing to COSMIC Settings; use
   `kdeconnect-app` and `kdeconnect-settings` from the launcher. Received files
@@ -104,7 +192,8 @@ here.
 
 - **cosmic-settings-daemon pins one CPU core at 100% from login.** Fixed in
   this branch (cosmic-session 1.0.8_2); this is what to look for if you're on
-  an older build. Symptom: `top` shows cosmic-settings-daemon near 100%
+  an older build. On 1.10.0 the daemon is idle after login with the patch in
+  place. Symptom: `top` shows cosmic-settings-daemon near 100%
   (about 25% of total CPU on a 4-thread chip) for as long as you're logged
   in. Cause: the daemon's sound code waits for the PulseAudio server
   (pipewire-pulse) in a loop that never sleeps, and never stops if the
@@ -126,11 +215,35 @@ here.
   - Quick check on an affected build: `pkill -f cosmic-settings-daemon`,
     then `cosmic-settings-daemon &` once you're logged in. If CPU drops to
     near 0, it's this. cosmic-session does not restart the daemon by itself.
-- **cosmic-monitor graphs draw in the wrong place.** Tables and numbers are
-  correct, but the graphs come out oversized and offset across the window.
-  Seen on Haswell graphics (i5-4210U); display scaling is not the cause.
-  Not solved yet. Suspect: Mesa's incomplete Vulkan driver for Haswell.
-  Things to try: `WGPU_BACKEND=gl cosmic-monitor`.
+  - 1.10.0 status: the daemon is now linked against libpipewire (no PulseAudio
+    client library in its detected dependencies), so the old race may be gone.
+    I have not tested a build without the patch, so I am keeping it.
+- **cosmic-monitor graphs draw in the wrong place (no Vulkan driver).** Tables
+  and numbers are correct, but the graphs come out oversized and offset across
+  the window. Seen on Haswell graphics (i5-4210U) on both 1.0.8 and 1.10.0;
+  display scaling is not the cause. Cause: Void does not install a Vulkan driver
+  by default. With only the virtio ICDs present, wgpu finds no adapter
+  (`enumerate_adapters: Initialization of an object has failed` in the log) and
+  falls back to OpenGL, where the graphs draw wrongly. My earlier suspicion of
+  Mesa's incomplete Haswell Vulkan driver was wrong, since no Vulkan driver was
+  installed at all, and `WGPU_BACKEND=gl` does not help because that is the path
+  it was already on. Fix: `sudo xbps-install mesa-vulkan-intel`. Even with that
+  installed, a default launch still seemed to use the OpenGL adapter here, so
+  force Vulkan with `WGPU_BACKEND=vulkan cosmic-monitor`. To make it permanent,
+  copy `/usr/share/applications/com.system76.CosmicMonitor.desktop` to
+  `~/.local/share/applications/` and change `Exec=` to
+  `env WGPU_BACKEND=vulkan cosmic-monitor`. Mesa prints "Haswell Vulkan support
+  is incomplete" at startup.
+- **cosmic-monitor detail pages (CPU, Network, etc.) flicker**, with stale,
+  offset graph strips left on screen. The dashboard is unaffected. It happens at
+  the default window size and when maximized, and on both the software renderer
+  and Vulkan, so it is not tied to the window size or the graphics backend. No
+  workaround other than avoiding the detail pages.
+- **cosmic-viewer shows an empty window when given a bare filename** from the
+  terminal (`cosmic-viewer photo.jpg`). Use `./photo.jpg` or an absolute path.
+  HEIC files need libde265 at build time (it is in this branch's template);
+  without it they fail silently and the window stays on "No image selected". A
+  brief "No image selected" while a HEIC decodes is normal.
 - **Display scaling in COSMIC Settings only works when increasing.** Going
   from 100% down to 90% does nothing. Workaround: pick a lower value first
   (e.g. 75%), then scale up to 90%. Seen on one machine; not checked whether
@@ -144,6 +257,9 @@ here.
   install and enable `power-profiles-daemon` (Power & battery) and `bluez`
   (Bluetooth). With both services enabled, power profiles and Bluetooth
   (pairing, renaming the controller) worked.
+- **WirePlumber logs "PipeWire's BlueZ SPA plugin is missing or broken"** until
+  you install `libspa-bluetooth`. It is a dependency of cosmic-desktop-full but
+  not of the minimal package.
 - **Locally built packages aren't rebuilt by system updates.** After
   `xbps-install -Su`, run `ldd` on the COSMIC binaries and rebuild anything
   that reports `not found`. A full update with point-release library bumps
@@ -162,10 +278,15 @@ here.
   `sudo cat /dev/vcs7 | fold -w 160 | grep -v '^ *$' | tail -40`
   (adjust 160 if the lines wrap oddly). Harmless messages you'll see there:
   "Failed to sync with greeter. Permission denied", "failed to start
-  cosmic-greeter" (not installed; tuigreet is used instead), and "Failed to
-  connect to journald".
+  cosmic-greeter" (not installed; tuigreet is used instead), "Failed to
+  connect to journald", "unable to start systemctl --user set-environment"
+  (cosmic-session trying systemd tools), RTKit "ServiceUnknown" errors from
+  PipeWire, WirePlumber's missing logind module, and
+  `xdg_toplevel_icon_manager_v1 is not supported`.
 - Build warnings (unused variables in cosmic-panel, dead code in cosmic-osd,
-  a future-incompat note for proc-macro-error2) are harmless.
+  a future-incompat note for proc-macro-error2, and for cosmic-settings-daemon a
+  future-incompat note for `nom v3.2.1`, which may break a later Rust release
+  until upstream moves off it) are harmless today.
 
 ## Licenses
 
