@@ -1,6 +1,6 @@
 # Template file for 'cosmic-screenshot'
 pkgname=cosmic-screenshot
-version=1.10.0
+version=1.12.0
 revision=1
 archs="x86_64* i686"
 build_style=cargo
@@ -10,7 +10,7 @@ maintainer="Bella Viola Wagner <belladev109@proton.me>"
 license="GPL-3.0-only"
 homepage="https://github.com/pop-os/cosmic-screenshot"
 distfiles="https://github.com/pop-os/cosmic-screenshot/archive/refs/tags/epoch-${version}.tar.gz"
-checksum=1f74e8ac311e564dd1bac64a2bf02aa095e9c98222be832c2b3366124b3a5000
+checksum=096f72fd4c361e778d5e22118485883c84e1fe42af435ced4bfdc25f5ea2b7eb
 
 do_install() {
 	just rootdir="${DESTDIR}" cargo-target-dir="target/${RUST_TARGET}" install

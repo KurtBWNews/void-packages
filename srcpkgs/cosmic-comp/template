@@ -1,7 +1,7 @@
 # Template file for 'cosmic-comp'
 pkgname=cosmic-comp
-version=1.10.0
-revision=2
+version=1.12.0
+revision=1
 build_options="sccache"
 archs="x86_64* i686"
 build_style=cargo
@@ -13,7 +13,7 @@ maintainer="Bella Viola Wagner <belladev109@proton.me>"
 license="GPL-3.0-only"
 homepage="https://github.com/pop-os/cosmic-comp"
 distfiles="https://github.com/pop-os/cosmic-comp/archive/refs/tags/epoch-${version}.tar.gz"
-checksum=db6bf35703db06b3ac89e5da9ba9cd60eceaed90515c47e4b3256d73cf0a0b81
+checksum=09a9521fdb3622e68063031ae9738a93db5193f52b238fdf7274090682b5d695
 
 do_install() {
 	just rootdir="${DESTDIR}" cargo-target-dir="target/${RUST_TARGET}" install

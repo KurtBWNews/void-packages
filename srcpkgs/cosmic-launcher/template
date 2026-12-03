@@ -1,6 +1,6 @@
 # Template file for 'cosmic-launcher'
 pkgname=cosmic-launcher
-version=1.10.0
+version=1.12.0
 revision=1
 build_style="cargo"
 archs="x86_64* i686"
@@ -12,7 +12,7 @@ maintainer="Bella Viola Wagner <belladev109@proton.me>"
 license="GPL-3.0-only"
 homepage="https://github.com/pop-os/cosmic-launcher"
 distfiles="https://github.com/pop-os/cosmic-launcher/archive/refs/tags/epoch-${version}.tar.gz"
-checksum=6700ad7c036b323f877fbedd43d021f50128651af4265554466eb3847013774a
+checksum=11f437c5c30181efa6289e9acbfad344fbd844d3803a6ec8bc13a42f7e32e74f
 
 do_install() {
 	just rootdir="${DESTDIR}" cargo-target-dir="target/${RUST_TARGET}" install

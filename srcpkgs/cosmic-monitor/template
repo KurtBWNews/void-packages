@@ -1,6 +1,6 @@
 # Template file for 'cosmic-monitor'
 pkgname=cosmic-monitor
-version=1.10.0
+version=1.12.0
 revision=1
 archs="x86_64*"
 build_style=cargo
@@ -12,7 +12,7 @@ maintainer="Kurt <kurtbwnews@gmail.com>"
 license="GPL-3.0-only"
 homepage="https://github.com/pop-os/cosmic-monitor"
 distfiles="https://github.com/pop-os/cosmic-monitor/archive/refs/tags/epoch-${version}.tar.gz"
-checksum=ad05af39c240f252bf1191a58563c3d3e858afeeec8334879bba0050c9697496
+checksum=48341c2b17216b7dbd084cb3b09ad0665f60b65856548a9aff7755834500cd4d
 
 do_install() {
 	just rootdir="${DESTDIR}" cargo-target-dir="target/${RUST_TARGET}" install
