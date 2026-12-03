@@ -1,6 +1,6 @@
 # Template file for 'conduit'
 pkgname=conduit
-version=0.10.14
+version=0.10.18
 revision=1
 build_style=cargo
 hostmakedepends="clang pkg-config"
@@ -10,7 +10,7 @@ maintainer="Joel Beckmeyer <joel@beckmeyer.us>"
 license="Apache-2.0"
 homepage="https://conduit.rs/"
 distfiles="https://gitlab.com/famedly/conduit/-/archive/v${version}/conduit-v${version}.tar.gz"
-checksum=d8e95efb79de93f86efc60e760f0ebfed871f66a6cb09dc7d43cf894f5dd1adc
+checksum=c981c596ff433aa44defa5ebdd6e3b8e981f139fe03af9a50fadb3287f74d920
 
 system_accounts="_conduit"
 _conduit_homedir="/var/lib/conduit"
