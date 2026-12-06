@@ -3,20 +3,47 @@
 Working COSMIC (Wayland) session on Void Linux, built from source with xbps-src.
 Posted as-is, no promises. Tested on one machine only.
 
-- Tested: 2026-10-17 (COSMIC 1.10.0); the earlier 1.0.8 build was tested
-  2026-10-07. x86_64 glibc.
-- COSMIC version built: 1.10.0 (cosmic-wallpapers 1.0.0 and cosmic-theme-editor 1
-  are not epoch-tagged and were not bumped). The fork credited below has since
-  moved to Codeberg (https://codeberg.org/Bella109/void-packages). Its GitHub
-  master had reached 1.5.0 when I last looked; I have not tested that.
-- Based on void-packages commit e4c6b0edce7 (mesa 26.2.5). The 1.0.8 snapshot
-  (branch `cosmic-fresh`) was based on c8c61057d26.
+- Tested: 2026-12-06 (COSMIC 1.12.0, built 2026-12-03); the 1.10.0 build was
+  tested 2026-10-17 and the earlier 1.0.8 build 2026-10-07. x86_64 glibc.
+- COSMIC version built: 1.12.0 (Epoch tag of 2026-11-24). cosmic-wallpapers 1.0.0
+  and cosmic-theme-editor 1 are not epoch-tagged and were not bumped. The fork
+  credited below has since moved to Codeberg
+  (https://codeberg.org/Bella109/void-packages). Its GitHub master had reached
+  1.5.0 when I last looked; I have not tested that.
+- Based on void-packages master as merged in early December 2026 (I did not
+  record the commit hash); mesa was 26.2.8 when I tested. The 1.10.0 snapshot
+  (branch `cosmic-bump`) was based on e4c6b0edce7 and the 1.0.8 snapshot
+  (branch `cosmic-fresh`) on c8c61057d26.
 - Starting point: the COSMIC templates from the COSMIC-Desktop branch of
   MtFBella109/void-packages on GitHub (the project has since moved to
   https://codeberg.org/Bella109/void-packages), rebased onto current
   upstream. Credit to that author, who did much heavy lifting.
 
-## What's new: COSMIC Epoch 1.10.0 (updated 2026-10-17)
+## What's new: COSMIC Epoch 1.12.0 (updated 2026-12-06)
+
+Updated from Epoch 1.10.0. The 1.12.0 work is on branch `cosmic-1.12`;
+`cosmic-bump` remains the 1.10.0 snapshot and `cosmic-fresh` the 1.0.8 snapshot.
+
+- Every package in the build loop under "Building" is at 1.12.0. Besides the
+  version and checksum bumps, the one template fix I needed was
+  `libzstd-devel` in cosmic-settings' makedepends (a new zstd-sys crate; the
+  build fails with "No package 'libzstd' found" without it).
+- Rust: several components (cosmic-bg, cosmic-comp, cosmic-files, cosmic-greeter,
+  cosmic-settings, xdg-desktop-portal-cosmic) now need Rust 1.95 or newer. Void's
+  rust was 1.99.0 when I checked (2026-12-06). The build chroot has its own Rust,
+  so the host `rust` package is not needed.
+- Merge current void-packages master before building (see Building). With a
+  stale tree, `xbps-src` no longer matched the binary repository and tried to
+  compile base packages such as curl from source, which failed on libpsl.
+- cosmic-comp 1.12 defaults touchpads to natural scrolling when nothing is
+  configured (see Known issues).
+- Verified on 1.12.0: the session starts and stays up; cosmic-settings-daemon
+  is idle after login (with the patch in place); cosmic-monitor's Details pages
+  draw correctly (see Known issues).
+- Not tested: cosmic-desktop-full, and whether the PipeWire-first patch is
+  still needed. I only tested the upgrade from 1.10.0.
+
+## Earlier: COSMIC Epoch 1.10.0 (2026-10-17)
 
 Updated from Epoch 1.0.8. The 1.10.0 work is on branch `cosmic-bump`;
 `cosmic-fresh` remains the 1.0.8 snapshot.
@@ -43,16 +70,18 @@ Updated from Epoch 1.0.8. The 1.10.0 work is on branch `cosmic-bump`;
 - Time: roughly 12-15 hours in total for the original 1.0.8 build, including
   working through dependency problems, rebasing, and a few dead ends that meant
   starting over. The 1.0.8 to 1.10.0 update took about 7 1/4 hours from starting
-  the main build to its finish, including fixing a handful of build failures
-  along the way, plus preparation and testing around it. Neither figure is a
-  clean compile time; I have not timed a clean run of the final branch.
+  the main build to its finish. The 1.10.0 to 1.12.0 update took 7 hours 32
+  minutes of wall-clock time from starting the build loop to the last package
+  (15:02 to 22:34), roughly 7 hours of it compiling, including a restart after
+  one build failure. None of these is a clean compile time; I have not timed a
+  clean run of the final branch.
 - AI disclosure: I used an AI assistant (Claude) to help sort out dependency
   problems and to explain things I did not understand, including during the
-  1.10.0 update. I built and ran the result myself.
+  1.10.0 and 1.12.0 updates. I built and ran the result myself.
 
-## What's in this branch (cosmic-bump)
+## What's in this branch (cosmic-1.12)
 
-1. COSMIC desktop packages (cosmic-*, xdg-desktop-portal-cosmic) at 1.10.0 and
+1. COSMIC desktop packages (cosmic-*, xdg-desktop-portal-cosmic) at 1.12.0 and
    two meta packages: cosmic-desktop-minimal (the one I built and tested) and
    cosmic-desktop-full (included, not built or tested by me)
 2. pop-* packages needed by COSMIC: pop-fonts, pop-icons, pop-launcher,
@@ -84,54 +113,64 @@ Updated from Epoch 1.0.8. The 1.10.0 work is on branch `cosmic-bump`;
    - cosmic-monitor, cosmic-viewer, cosmic-osk and cosmic-sound-theme are in
      cosmic-desktop-full; the minimal meta package has only cosmic-osk and
      cosmic-sound-theme, so install the others separately (see Building).
-6. cosmic-session: a patch so start-cosmic starts PipeWire before the session
+6. Template change needed for 1.12.0:
+   - cosmic-settings: add libzstd-devel to makedepends (new zstd-sys crate)
+7. cosmic-session: a patch so start-cosmic starts PipeWire before the session
    (see Known issues: cosmic-settings-daemon at 100% CPU). Re-anchored for
    1.10.0: upstream changed `[[ ... ]]` to `[ ... ]` in the last block of the
    script, which made the old hunk fail.
-7. cosmic-monitor 1.10.0 (COSMIC's system monitor app). Builds and runs; see
+8. cosmic-monitor 1.12.0 (COSMIC's system monitor app). Builds and runs; see
    Known issues for the graph problems on Haswell graphics.
 
 ## Building
 
 Packages are written to `hostdir/binpkgs/<branch name>`, so on this branch the
-repository is `hostdir/binpkgs/cosmic-bump`.
+repository is `hostdir/binpkgs/cosmic-1.12`.
 
-    git clone -b cosmic-bump https://github.com/KurtBWNews/void-packages.git
+    git clone -b cosmic-1.12 https://github.com/KurtBWNews/void-packages.git
     cd void-packages
+    git remote add upstream https://github.com/void-linux/void-packages.git
+    git fetch upstream
+    git merge upstream/master
     ./xbps-src binary-bootstrap
-    ./xbps-src pkg cosmic-desktop-minimal
-    ./xbps-src pkg cosmic-monitor
-    ./xbps-src pkg cosmic-viewer
-    sudo xbps-install --repository=hostdir/binpkgs/cosmic-bump cosmic-desktop-minimal
+    for p in cosmic-comp cosmic-settings-daemon cosmic-settings cosmic-session \
+      cosmic-panel cosmic-applets cosmic-launcher cosmic-applibrary cosmic-bg \
+      cosmic-edit cosmic-files cosmic-idle cosmic-monitor cosmic-notifications \
+      cosmic-osd cosmic-osk cosmic-player cosmic-randr cosmic-screenshot \
+      cosmic-term cosmic-viewer cosmic-workspaces-epoch xdg-desktop-portal-cosmic \
+      cosmic-desktop-full cosmic-desktop-minimal; do ./xbps-src pkg $p || break; done
 
-(Rust builds are slow and memory hungry. Expect hours on a laptop.)
+(Rust builds are slow and memory hungry. Expect hours on a laptop; the full
+loop took about 7 hours here.) The loop stops at the first failure, so you can
+fix it and run it again; packages that already built are skipped.
 
-Start from a current void-packages checkout. On an older base, libsoup3 failed
-to link with `libnghttp2.a ... recompile with -fPIC`; rebasing onto current
-upstream master made it go away.
+Start from a current void-packages checkout, and merge upstream master right
+before you build, as above. On an older base, libsoup3 failed to link with
+`libnghttp2.a ... recompile with -fPIC`, and on a stale 1.12 tree curl was
+compiled from source and failed on libpsl; merging upstream master fixed both.
 
-**Upgrading from 1.0.8.** The meta packages have unversioned dependencies, so a
-plain upgrade of `cosmic-desktop-minimal` will not pull in the new versions.
-Name the packages explicitly. Run this from a text console (Ctrl+Alt+F2) with
-COSMIC logged out, then reboot.
+To install, point xbps at the local repository and install the meta package:
+
+    echo "repository=$HOME/void-packages/hostdir/binpkgs/cosmic-1.12" | sudo tee /etc/xbps.d/cosmic-local.conf
+    sudo xbps-install -S cosmic-desktop-minimal
+
+cosmic-monitor and cosmic-viewer are not in the minimal meta package, so
+install them separately: `sudo xbps-install cosmic-monitor cosmic-viewer`.
+
+**Upgrading from 1.10.0.** I only tested this path. The meta packages have
+unversioned dependencies, so a plain upgrade of `cosmic-desktop-minimal` will
+not pull in the new versions. Name the packages explicitly. Run this from a
+text console (Ctrl+Alt+F2) with COSMIC logged out, then reboot.
 
 Optional dry run first: add `n` to the flags (`-Sun`) to list the transaction
-without changing anything. From 1.0.8, expect 22 updates and 2 new installs.
+without changing anything.
 
-    cd ~/void-packages
-    sudo xbps-install -Su --repository=hostdir/binpkgs/cosmic-bump \
-      cosmic-applets cosmic-applibrary cosmic-bg cosmic-comp cosmic-edit cosmic-files \
-      cosmic-icons cosmic-idle cosmic-launcher cosmic-notifications cosmic-osd cosmic-osk \
-      cosmic-panel cosmic-player cosmic-randr cosmic-screenshot cosmic-session \
-      cosmic-settings cosmic-settings-daemon cosmic-sound-theme cosmic-term \
-      cosmic-wallpapers cosmic-workspaces-epoch xdg-desktop-portal-cosmic \
-      cosmic-desktop-minimal
-
-After logging back in, install the extras that are not in the minimal meta
-package:
-
-    sudo xbps-install -S --repository=$HOME/void-packages/hostdir/binpkgs/cosmic-bump \
-      cosmic-monitor cosmic-viewer
+    sudo xbps-install -Su cosmic-applets cosmic-applibrary cosmic-bg cosmic-comp \
+      cosmic-edit cosmic-files cosmic-idle cosmic-launcher cosmic-monitor \
+      cosmic-notifications cosmic-osd cosmic-osk cosmic-panel cosmic-player \
+      cosmic-randr cosmic-screenshot cosmic-session cosmic-settings \
+      cosmic-settings-daemon cosmic-term cosmic-viewer cosmic-workspaces-epoch \
+      xdg-desktop-portal-cosmic cosmic-desktop-minimal
 
 Keep a copy of your old binpkgs and `~/.config/cosmic` as a rollback.
 
@@ -215,9 +254,10 @@ you hide it. It types without extra configuration here.
   - Quick check on an affected build: `pkill -f cosmic-settings-daemon`,
     then `cosmic-settings-daemon &` once you're logged in. If CPU drops to
     near 0, it's this. cosmic-session does not restart the daemon by itself.
-  - 1.10.0 status: the daemon is now linked against libpipewire (no PulseAudio
-    client library in its detected dependencies), so the old race may be gone.
-    I have not tested a build without the patch, so I am keeping it.
+  - 1.10.0 and 1.12.0 status: the daemon is linked against libpipewire (no
+    PulseAudio client library in its detected dependencies), so the old race may
+    be gone. On 1.12.0 it is idle after login with the patch in place. I have not
+    tested a build without the patch, so I am keeping it.
 - **cosmic-monitor graphs draw in the wrong place (no Vulkan driver).** Tables
   and numbers are correct, but the graphs come out oversized and offset across
   the window. Seen on Haswell graphics (i5-4210U) on both 1.0.8 and 1.10.0;
@@ -234,11 +274,15 @@ you hide it. It types without extra configuration here.
   `~/.local/share/applications/` and change `Exec=` to
   `env WGPU_BACKEND=vulkan cosmic-monitor`. Mesa prints "Haswell Vulkan support
   is incomplete" at startup.
-- **cosmic-monitor detail pages (CPU, Network, etc.) flicker**, with stale,
-  offset graph strips left on screen. The dashboard is unaffected. It happens at
-  the default window size and when maximized, and on both the software renderer
-  and Vulkan, so it is not tied to the window size or the graphics backend. No
-  workaround other than avoiding the detail pages.
+- **cosmic-monitor detail pages (CPU, Network, etc.) flickered** on 1.10.0, with
+  stale, offset graph strips left on screen; it happened at the default window
+  size and when maximized, and on both the software renderer and Vulkan. On 1.12.0
+  the Details pages draw correctly here. I do not know what fixed it: the kernel
+  update to 7.3.8_1 and a Mesa update (26.2.8) landed around the same time, and I
+  only noticed after the kernel update, without checking in between.
+- **Touchpad scrolling direction changed after updating to 1.12.0.** cosmic-comp
+  1.12 defaults touchpads to natural scrolling when there is no explicit setting.
+  Flip it with the scrolling toggle in COSMIC Settings' touchpad options.
 - **cosmic-viewer shows an empty window when given a bare filename** from the
   terminal (`cosmic-viewer photo.jpg`). Use `./photo.jpg` or an absolute path.
   HEIC files need libde265 at build time (it is in this branch's template);
